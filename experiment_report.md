@@ -1,8 +1,8 @@
 # Experiment Report: Data Quality Impact on AI Agent
 
-**Student ID:** AI20K-XXXX
-**Name:** (Dien ten cua ban)
-**Date:** (Dien ngay thuc hien)
+**Student ID:** 2A202600535
+**Name:** Nguyen Bach Diep
+**Date:** 2026-06-10
 
 ---
 
@@ -12,8 +12,8 @@ Chay `agent_simulation.py` voi 2 bo du lieu va ghi lai ket qua:
 
 | Scenario | Agent Response | Accuracy (1-10) | Notes |
 |----------|----------------|-----------------|-------|
-| Clean Data (`processed_data.csv`) | (Ghi cau tra loi cua Agent) | | |
-| Garbage Data (`garbage_data.csv`) | (Ghi cau tra loi cua Agent) | | |
+| Clean Data (`processed_data.csv`) | Agent: Based on my data, the best choice is Laptop at $1200.0. | 9 | The clean ETL output removed invalid records, normalized categories, and kept realistic product prices. |
+| Garbage Data (`garbage_data.csv`) | Agent: Based on my data, the best choice is Nuclear Reactor at $999999. | 2 | The agent trusted an extreme outlier and returned an obviously unsafe recommendation. |
 
 ---
 
@@ -21,15 +21,21 @@ Chay `agent_simulation.py` voi 2 bo du lieu va ghi lai ket qua:
 
 ### Tai sao Agent tra loi sai khi dung Garbage Data?
 
-(Viet nhan xet cua ban o day — it nhat 50 tu)
-
-(Hay phan tich cac van de nhu Duplicate IDs, wrong data types, outliers, null values
-va giai thich tai sao chung anh huong den ket qua cua Agent.)
+The agent fails on garbage data because it trusts the CSV as if every row were
+valid knowledge. The poisoned file contains duplicate IDs, a non-numeric price
+(`ten dollars`), an extreme outlier (`Nuclear Reactor` with price `999999`),
+and null or missing values. The retrieval logic only filters by category and
+then picks the highest price, so the outlier dominates the result even though
+it is not a realistic consumer product. Duplicate IDs also make records
+ambiguous, wrong data types can break numeric comparisons, and null values can
+make filtering unreliable. This shows that prompt quality cannot compensate
+for unvalidated input data in a data-grounded agent.
 
 ---
 
 ## 3. Ket luan
 
-**Quality Data > Quality Prompt?** (Dong y hay khong? Giai thich ngan gon.)
-
-(Viet ket luan cua ban o day)
+**Quality Data > Quality Prompt?** Yes. A strong prompt can ask the agent to be
+careful, but if the retrieval source contains invalid, duplicated, or poisoned
+records, the agent may still ground its answer in bad evidence. Data quality
+checks should happen before the agent reads the dataset.
